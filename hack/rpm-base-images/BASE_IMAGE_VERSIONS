@@ -3,11 +3,12 @@
 # same base layers.
 #
 # push-base-images.sh builds and pushes the images and updates their entries.
-# To move to new RPMs:
-#   make rpm-base-push
+# To move to new RPMs (CentOS Stream 9 and 10):
+#   make rpm-base-push-all
 # and commit the changed digests.
 #
-# Format: IMAGE_NAME=REGISTRY/IMAGE@DIGEST
+# Format: IMAGE_NAME=REGISTRY/IMAGE@DIGEST for CentOS Stream 9, and
+# IMAGE_NAME-cs10=REGISTRY/IMAGE@DIGEST for CentOS Stream 10.
 
 launcherbase=quay.io/kubevirt/launcherbase@sha256:2d1c88ba50cb01fb0572cfd62c25d04d24d1de4abeb0f8d6f259309826604b0b
 libvirt-devel=quay.io/kubevirt/libvirt-devel@sha256:dad8dd2ec125a4deefb8d6c26f71fb741fba93ec3320c038e1cf2d0100b7cb18

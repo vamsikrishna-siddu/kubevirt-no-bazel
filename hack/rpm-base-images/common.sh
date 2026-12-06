@@ -17,10 +17,17 @@
 #
 # Shared by build-base-images.sh and push-base-images.sh
 
+# The suffix of non-CS9 base images, in their tags and BASE_IMAGE_VERSIONS names
+base_image_stream_suffix() {
+    if [[ "${KUBEVIRT_CENTOS_STREAM_VERSION}" != "9" ]]; then
+        echo "-cs${KUBEVIRT_CENTOS_STREAM_VERSION}"
+    fi
+}
+
 # Like the builder images, a new tag for every build: date and commit
 if [ -z "${BASE_IMAGE_TAG}" ]; then
     source "${REPO_ROOT}/hack/builder/version.sh"
-    BASE_IMAGE_TAG=${VERSION}
+    BASE_IMAGE_TAG=${VERSION}$(base_image_stream_suffix)
 fi
 
 get_base_images_for_arch() {

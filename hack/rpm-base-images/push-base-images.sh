@@ -16,9 +16,10 @@
 #
 # Copyright The KubeVirt Authors.
 #
-# Build the RPM base images (build-base-images.sh), push them to the registry
-# and, when all architectures are pushed, record them, pinned by digest, in
-# BASE_IMAGE_VERSIONS, which the component image builds read.
+# Build the RPM base images of one CentOS Stream version
+# (KUBEVIRT_CENTOS_STREAM_VERSION) with build-base-images.sh, push them to the
+# registry and, when all architectures are pushed, record them, pinned by
+# digest, in BASE_IMAGE_VERSIONS, which the component image builds read.
 
 set -eo pipefail
 
@@ -55,8 +56,9 @@ echo "==============================================="
 
 PUSH_SUCCESS=()
 PUSH_FAILED=()
-# "<image>=<registry>/<image>@<digest>" for every pushed image
+# "<image><suffix>=<registry>/<image>@<digest>" for every pushed image
 PUSHED_REFS=()
+STREAM_SUFFIX=$(base_image_stream_suffix)
 
 # Push $1 and set PUSHED_DIGEST to the digest the registry stored.
 push_single_image() {
@@ -154,7 +156,7 @@ if [ "$build_count" -gt 1 ]; then
         fi
 
         PUSH_SUCCESS+=("${image}")
-        PUSHED_REFS+=("${image}=${manifest_tag%:*}@${manifest_digest}")
+        PUSHED_REFS+=("${image}${STREAM_SUFFIX}=${manifest_tag%:*}@${manifest_digest}")
         echo "Created and pushed manifest: ${manifest_tag}"
     done
 else
@@ -166,7 +168,7 @@ else
         full_tag="${docker_prefix}/${image}:${BASE_IMAGE_TAG}"
         if push_single_image "${full_tag}"; then
             PUSH_SUCCESS+=("${image}")
-            PUSHED_REFS+=("${image}=${full_tag%:*}@${PUSHED_DIGEST}")
+            PUSHED_REFS+=("${image}${STREAM_SUFFIX}=${full_tag%:*}@${PUSHED_DIGEST}")
         else
             PUSH_FAILED+=("${image}")
         fi

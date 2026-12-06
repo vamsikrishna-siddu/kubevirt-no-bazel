@@ -55,7 +55,17 @@ rpm-base-build:
 	./hack/rpm-base-images/build-base-images.sh
 
 rpm-base-push:
-	./hack/rpm-base-images/push-base-images.sh
+	KUBEVIRT_CENTOS_STREAM_VERSION=${KUBEVIRT_CENTOS_STREAM_VERSION} ./hack/rpm-base-images/push-base-images.sh
+
+rpm-base-push-cs9:
+	$(MAKE) rpm-base-push KUBEVIRT_CENTOS_STREAM_VERSION=9
+
+rpm-base-push-cs10:
+	$(MAKE) rpm-base-push KUBEVIRT_CENTOS_STREAM_VERSION=10
+
+rpm-base-push-all:
+	$(MAKE) rpm-base-push-cs9
+	$(MAKE) rpm-base-push-cs10
 
 bazel-test:
 	hack/dockerized "hack/bazel-fmt.sh && CI=${CI} ARTIFACTS=${ARTIFACTS} WHAT=${WHAT}  hack/bazel-test.sh"
@@ -302,6 +312,9 @@ rpm-mirror-checker:
 	container-push-images \
 	rpm-base-build \
 	rpm-base-push \
+	rpm-base-push-cs9 \
+	rpm-base-push-cs10 \
+	rpm-base-push-all \
 	functest-image-build \
 	functest-image-push \
 	test \

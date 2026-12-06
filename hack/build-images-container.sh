@@ -115,7 +115,8 @@ kubevirt::version::get_version_vars
 KUBEVIRT_VERSION=${KUBEVIRT_GIT_VERSION:-"devel"}
 
 # RPM base images: pinned by digest in hack/rpm-base-images/BASE_IMAGE_VERSIONS
-# (written by push-base-images.sh). Setting BASE_IMAGE_PREFIX (docker_prefix by
+# (written by push-base-images.sh), as <image> for CentOS Stream 9 and
+# <image>-cs10 for CentOS Stream 10. Setting BASE_IMAGE_PREFIX (docker_prefix by
 # default) or BASE_IMAGE_TAG uses <prefix>/<image>:<tag> instead, e.g. for base
 # images built and pushed for testing.
 BASE_IMAGE_VERSIONS=hack/rpm-base-images/BASE_IMAGE_VERSIONS
@@ -124,10 +125,13 @@ base_image() {
         echo "${BASE_IMAGE_PREFIX:-${docker_prefix}}/$1:${BASE_IMAGE_TAG:-latest}"
         return
     fi
-    local ref
-    ref=$(sed -n "s|^$1=||p" "${BASE_IMAGE_VERSIONS}")
+    local name=$1 ref
+    if [[ "${KUBEVIRT_CENTOS_STREAM_VERSION}" != "9" ]]; then
+        name+="-cs${KUBEVIRT_CENTOS_STREAM_VERSION}"
+    fi
+    ref=$(sed -n "s|^${name}=||p" "${BASE_IMAGE_VERSIONS}")
     if [[ -z "${ref}" ]]; then
-        echo "ERROR: no $1 entry in ${BASE_IMAGE_VERSIONS}" >&2
+        echo "ERROR: no ${name} entry in ${BASE_IMAGE_VERSIONS}" >&2
         return 1
     fi
     echo "${ref}"
