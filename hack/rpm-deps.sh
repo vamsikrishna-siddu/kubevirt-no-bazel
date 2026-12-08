@@ -173,6 +173,7 @@ launcherbase_s390x="
   qemu-kvm-device-display-virtio-gpu-${QEMU_VERSION}
   qemu-kvm-device-display-virtio-gpu-ccw-${QEMU_VERSION}
 "
+# tzdata: QEMU needs it for VMIs with a clock timezone
 launcherbase_extra="
   findutils
   nftables
@@ -181,6 +182,7 @@ launcherbase_extra="
   selinux-policy
   selinux-policy-targeted
   tar
+  tzdata
   virtiofsd-${VIRTIOFSD_VERSION}
   xorriso
 "
